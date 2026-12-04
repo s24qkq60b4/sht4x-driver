@@ -12,9 +12,14 @@ static int failures;
     } \
 } while (0)
 
+static uint8_t last_cmd;
+static uint32_t last_delay;
+
 static int fake_write(void *ctx, uint8_t addr7, const uint8_t *buf, size_t len)
 {
-    (void)ctx; (void)addr7; (void)buf; (void)len;
+    (void)ctx; (void)addr7;
+    if (len == 1)
+        last_cmd = buf[0];
     return 0;
 }
 
@@ -31,7 +36,8 @@ static int fake_read(void *ctx, uint8_t addr7, uint8_t *buf, size_t len)
 
 static void fake_delay(void *ctx, uint32_t ms)
 {
-    (void)ctx; (void)ms;
+    (void)ctx;
+    last_delay = ms;
 }
 
 int main(void)
@@ -60,6 +66,12 @@ int main(void)
     rh = 0;
     CHECK(sht4x_measure(&dev, SHT4X_PRECISION_HIGH, &t, &rh) == SHT4X_OK);
     CHECK(t == 25000 && rh == 44000);
+
+    last_cmd = 0;
+    last_delay = 0;
+    CHECK(sht4x_measure_heater_long(&dev, SHT4X_HEATER_LONG_20MW, &t, &rh) == SHT4X_OK);
+    CHECK(last_cmd == 0x8A);
+    CHECK(last_delay == 1100u);
 
     if (failures)
         return 1;
