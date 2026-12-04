@@ -36,6 +36,13 @@ enum sht4x_heater {
     SHT4X_HEATER_20MW = 0x89,
 };
 
+/* Section 5, 1 s heater pulses at one tenth of the current. */
+enum sht4x_heater_long {
+    SHT4X_HEATER_LONG_200MW = 0x3A,
+    SHT4X_HEATER_LONG_110MW = 0x33,
+    SHT4X_HEATER_LONG_20MW = 0x8A,
+};
+
 /* Every callback returns 0 on success and a negative value on bus error. */
 typedef int (*sht4x_write_fn)(void *ctx, uint8_t addr7, const uint8_t *buf, size_t len);
 typedef int (*sht4x_read_fn)(void *ctx, uint8_t addr7, uint8_t *buf, size_t len);
@@ -63,6 +70,13 @@ int sht4x_measure(struct sht4x *dev, enum sht4x_precision precision,
 /* Heated measurement; useful against condensation and drift (section 5.1). */
 int sht4x_measure_heater(struct sht4x *dev, enum sht4x_heater heater,
                          int32_t *milli_c, int32_t *milli_rh);
+
+/*
+ * Long heater pulse. Blocks 1.1 s; dilution of the air sample is larger,
+ * so keep the duty cycle low (see docs/heater-pulses.md).
+ */
+int sht4x_measure_heater_long(struct sht4x *dev, enum sht4x_heater_long heater,
+                              int32_t *milli_c, int32_t *milli_rh);
 
 /* Section 5, soft reset takes 1 ms and returns the sensor to idle. */
 int sht4x_soft_reset(struct sht4x *dev);

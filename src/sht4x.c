@@ -94,6 +94,13 @@ int sht4x_measure_heater(struct sht4x *dev, enum sht4x_heater heater,
     return measure_cmd(dev, (uint8_t)heater, 110u, milli_c, milli_rh);
 }
 
+int sht4x_measure_heater_long(struct sht4x *dev, enum sht4x_heater_long heater,
+                              int32_t *milli_c, int32_t *milli_rh)
+{
+    /* Section 5: 1 s pulse plus 0.1 s for the conversion that follows it. */
+    return measure_cmd(dev, (uint8_t)heater, 1100u, milli_c, milli_rh);
+}
+
 int sht4x_soft_reset(struct sht4x *dev)
 {
     const uint8_t cmd = 0x94u;
